@@ -295,9 +295,8 @@
       <button class="send" type="submit">Request your audit</button>
     </form>
     <div class="thanks" id="audit-thanks">
-      <p>Thank you. Preview only, nothing was sent. At launch, Joaquin will be in touch during office hours about photos and your flat-fee quote.</p>
+      <p>Thank you. Joaquin will be in touch during office hours about photos and your flat-fee quote.</p>
     </div>
-    <p class="preview-note">Preview only: this form is not connected yet. At launch it will send to Joaquin.</p>
   </div>
 </section>
 
@@ -311,8 +310,26 @@
 <script>
   document.getElementById('audit-form').addEventListener('submit', function (e) {
     e.preventDefault();
-    document.getElementById('audit-form').style.display = 'none';
-    document.getElementById('audit-thanks').style.display = 'block';
+    var btn = this.querySelector('.send');
+    btn.disabled = true; btn.textContent = 'Sending...';
+    var payload = {
+      name: document.getElementById('f-name').value.trim(),
+      email: document.getElementById('f-email').value.trim(),
+      phone: document.getElementById('f-phone').value.trim(),
+      town: document.getElementById('f-town').value.trim(),
+      message: document.getElementById('f-message').value.trim(),
+      waitlist: document.getElementById('f-waitlist').checked
+    };
+    fetch('https://script.google.com/macros/s/AKfycbw9lGo6VboYfeYL0A4N9ZJI-XOsAjLqaW9urw1WqFJjIZi3mqBOAhqCUWbslzf4b9ecTA/exec', {
+      method: 'POST', headers: {'Content-Type': 'text/plain'}, body: JSON.stringify(payload)
+    }).then(function (r) { return r.json(); }).then(function (r) {
+      if (!(r && r.ok)) throw new Error('bad');
+      document.getElementById('audit-form').style.display = 'none';
+      document.getElementById('audit-thanks').style.display = 'block';
+    }).catch(function () {
+      btn.disabled = false; btn.textContent = 'Request your audit';
+      alert('Something went wrong. Please call (845) 428-2081.');
+    });
   });
 </script>
 
